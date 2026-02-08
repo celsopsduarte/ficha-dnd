@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Ficha D&D 5e</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 800px; margin: auto; padding: 20px; }
+  label { display: block; margin-top: 10px; }
+  input { width: 60px; margin-left: 10px; }
+  .field-group { margin-bottom: 15px; }
+  button { margin-top: 20px; padding: 10px 20px; font-size: 16px; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Ficha D&D 5e</h1>
+
+<div class="field-group">
+  <label>Atributo-chave da magia:
+    <input type="number" id="atributoMagia" value="10">
+  </label>
+  <label>Bônus de Proficiência:
+    <input type="number" id="bonusProf" value="2">
+  </label>
+  <label>CD do TR:
+    <input type="number" id="cdTR">
+  </label>
+</div>
+
+<div class="field-group">
+  <label>Nome do Personagem:
+    <input type="text" id="nome">
+  </label>
+  <label>Classe:
+    <input type="text" id="classe">
+  </label>
+</div>
+
+<!-- BOTÃO DE EXPORTAÇÃO FINAL -->
+<div style="margin-top:20px; text-align:center;">
+  <button onclick="exportarPDF()">Exportar para PDF</button>
+</div>
+
+<script>
+  // Calcula CD do TR automaticamente
+  function calcularCDTR() {
+    const attr = parseInt(document.getElementById("atributoMagia").value) || 0;
+    const prof = parseInt(document.getElementById("bonusProf").value) || 0;
+    const mod = Math.floor((attr - 10)/2);
+    const cdField = document.getElementById("cdTR");
+    if (!cdField.dataset.edited) {
+      cdField.value = 8 + mod + prof;
+    }
+  }
+
+  // Marcar se usuário editou manualmente
+  document.getElementById("cdTR").addEventListener("input", function() {
+    this.dataset.edited = "true";
+  });
+
+  // Salvar no localStorage
+  function salvarFicha() {
+    const fields = document.querySelectorAll("input, select, textarea");
+    const data = {};
+    fields.forEach(f => data[f.id] = f.value);
+    localStorage.setItem("fichaDnD", JSON.stringify(data));
+  }
+
+  // Carregar do localStorage
+  function carregarFicha() {
+    const data = JSON.parse(localStorage.getItem("fichaDnD") || "{}");
+    Object.keys(data).forEach(id => {
+      const f = document.getElementById(id);
+      if (f) f.value = data[id];
+    });
+    calcularCDTR();
+  }
+
+  // Exportar PDF via print do navegador
+  function exportarPDF() {
+    window.print();
+  }
+
+  // Eventos para atualizar CD e salvar
+  document.querySelectorAll("input, select, textarea").forEach(f => {
+    f.addEventListener("input", () => {
+      calcularCDTR();
+      salvarFicha();
+    });
+  });
+
+  document.addEventListener("DOMContentLoaded", carregarFicha);
+</script>
+
+</body>
+</html>
